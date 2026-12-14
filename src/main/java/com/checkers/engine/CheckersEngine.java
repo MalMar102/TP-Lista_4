@@ -1,6 +1,7 @@
 package com.checkers.engine;
 
 import com.checkers.api.CheckersFacade;
+import com.checkers.api.MoveResult;
 import com.checkers.model.Board;
 import com.checkers.model.Move;
 import com.checkers.model.PieceColor;
@@ -22,7 +23,7 @@ public class CheckersEngine implements CheckersFacade {
     }
 
     @Override
-    public boolean makeMove(PieceColor player, Move move) {
+    public MoveResult makeMove(PieceColor player, Move move) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 

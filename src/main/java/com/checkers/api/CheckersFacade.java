@@ -7,7 +7,7 @@ import com.checkers.model.PieceColor;
  * Facade pattern: provides a simplified interface for the network server to control the game.
  */
 public interface CheckersFacade {
-    boolean makeMove(PieceColor player, Move move);
+    MoveResult makeMove(PieceColor player, Move move);
     PieceColor getCurrentTurn();
     String renderBoard();
     boolean isGameOver();

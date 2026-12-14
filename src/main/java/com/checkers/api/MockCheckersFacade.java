@@ -10,12 +10,12 @@ public class MockCheckersFacade implements CheckersFacade {
     private PieceColor currentTurn = PieceColor.WHITE;
 
     @Override
-    public boolean makeMove(PieceColor player, Move move) {
+    public MoveResult makeMove(PieceColor player, Move move) {
         if (player != currentTurn) {
-            return false;
+            return MoveResult.NOT_YOUR_TURN;
         }
         currentTurn = (currentTurn == PieceColor.WHITE) ? PieceColor.BLACK : PieceColor.WHITE;
-        return true;
+        return MoveResult.OK;
     }
 
     @Override
