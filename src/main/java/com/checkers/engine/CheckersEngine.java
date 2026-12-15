@@ -7,43 +7,64 @@ import com.checkers.model.Move;
 import com.checkers.model.PieceColor;
 import com.checkers.patterns.BoardFactory;
 import com.checkers.patterns.TurnState;
+import com.checkers.patterns.WhiteTurnState;
 
 /**
  * Coordinates the board, turn states, and rule validators.
+ * It only orchestrates: rules live in MoveValidator, drawing in BoardRenderer,
+ * win conditions in GameStatusChecker.
  */
 public class CheckersEngine implements CheckersFacade {
-    private Board board;
+    private final Board board;
+    private final MoveValidator moveValidator;
+    private final BoardRenderer boardRenderer;
+    private final GameStatusChecker statusChecker;
     private TurnState turnState;
-    private MoveValidator moveValidator;
-    private BoardRenderer boardRenderer;
-    private GameStatusChecker statusChecker;
 
     public CheckersEngine(BoardFactory boardFactory) {
-        // TODO: initialize fields and create board using boardFactory
+        this.board = boardFactory.createBoard();
+        this.turnState = new WhiteTurnState();
+        this.moveValidator = new MoveValidator();
+        this.boardRenderer = new BoardRenderer();
+        this.statusChecker = new GameStatusChecker();
     }
 
     @Override
     public MoveResult makeMove(PieceColor player, Move move) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (isGameOver()) {
+            return MoveResult.GAME_OVER;
+        }
+        if (player != turnState.getCurrentPlayer()) {
+            return MoveResult.NOT_YOUR_TURN;
+        }
+        if (!moveValidator.isValidMove(board, player, move)) {
+            return MoveResult.INVALID_MOVE;
+        }
+        if (moveValidator.isCaptureMove(move)) {
+            board.removePiece(move.getJumpedPosition());
+        }
+        board.movePiece(move);
+        turnState = turnState.nextTurn();
+        return MoveResult.OK;
     }
 
     @Override
     public PieceColor getCurrentTurn() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return turnState.getCurrentPlayer();
     }
 
     @Override
     public String renderBoard() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return boardRenderer.render(board);
     }
 
     @Override
     public boolean isGameOver() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return statusChecker.isGameOver(board);
     }
 
     @Override
     public PieceColor getWinner() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return statusChecker.getWinner(board);
     }
 }

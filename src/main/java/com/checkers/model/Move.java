@@ -30,6 +30,19 @@ public class Move {
         return to.getCol() - from.getCol();
     }
 
+    /** True if the move is a two-square diagonal jump (a capture candidate). */
+    public boolean isJump() {
+        return Math.abs(getRowDifference()) == 2 && Math.abs(getColDifference()) == 2;
+    }
+
+    /** Field jumped over by a jump move (the one holding the captured piece). */
+    public Position getJumpedPosition() {
+        if (!isJump()) {
+            throw new IllegalStateException("Not a jump: " + this);
+        }
+        return new Position((from.getRow() + to.getRow()) / 2, (from.getCol() + to.getCol()) / 2);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

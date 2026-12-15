@@ -1,0 +1,26 @@
+@startuml
+participant Server
+participant CheckersEngine as E
+participant MoveValidator as V
+participant Board as B
+participant TurnState as T
+
+Server -> E : makeMove(player, move)
+alt game over
+  E --> Server : GAME_OVER
+else not player's turn
+  E --> Server : NOT_YOUR_TURN
+else
+  E -> V : isValidMove(board, player, move)
+  alt invalid
+    E --> Server : INVALID_MOVE
+  else valid
+    opt capture
+      E -> B : removePiece(jumped)
+    end
+    E -> B : movePiece(move)
+    E -> T : nextTurn()
+    E --> Server : OK
+  end
+end
+@enduml
