@@ -52,3 +52,34 @@ każdy klient fasady (serwer, w przyszłości bot) był bezpieczny bez dodatkowe
 Komunikacja klient-serwer to proste linie tekstu (docs/PROTOCOL.md). Wyniki
 błędów używają nazw z MoveResult, więc serwer tylko przekazuje wynik fasady
 i nie tłumaczy go na własne kody.
+## Observer (GameObserver)
+GameSession nie zna gniazd. Rozsyła wiadomości do obiektów GameObserver,
+a ClientHandler jest jednym z nich. Sesję można więc testować na zwykłych
+listach napisów, a w kolejnych iteracjach doda się innych obserwatorów
+(bot, GUI, zapis do bazy) bez zmian w sesji.
+
+## Weryfikacja ruchów po stronie serwera
+Klient parsuje wpisany ruch tylko po to, by od razu pokazać literówkę.
+Serwer parsuje go jeszcze raz i to on decyduje o poprawności, przez
+CheckersFacade. Klient nigdy nie zna zasad gry.
+
+## MoveParser w pakiecie network
+Parser jest potrzebny i klientowi, i serwerowi, więc leży we wspólnym
+pakiecie. Sam zapis pól (A3) rozpoznaje Position.fromNotation, parser
+tylko dzieli tekst na dwa pola.
+
+## Protokół tekstowy liniowy
+Jedna wiadomość to jedna linia: komenda i opcjonalny argument. Plansza
+jest wieloliniowa, więc przy wysyłaniu znaki nowej linii zamieniane są na
+`\n` (Protocol.escape). Dzięki temu protokół da się czytać i testować
+zwykłym telnetem, a BufferedReader.readLine() wystarcza po obu stronach.
+
+## Parowanie graczy
+GameServer trzyma bieżącą sesję i dosadza do niej kolejnych graczy.
+Gdy sesja jest pełna albo zamknięta, tworzy nową z nową fasadą (przez
+Supplier). Trzeci i czwarty klient grają więc w osobnej grze. Sesja
+zamyka się, gdy któryś gracz wyjdzie, a drugi dostaje OPPONENT_LEFT.
+
+## Tymczasowy MockCheckersFacade w ServerMain
+Do czasu gotowego silnika serwer używa makiety fasady. Podmiana na
+CheckersEngine to zmiana jednego Suppliera w ServerMain.
