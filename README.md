@@ -28,13 +28,13 @@ Najpierw kompilacja:
 mvn compile
 ```
 
-Serwer (domyślnie port 5000):
+Serwer (domyślnie port 5555):
 
 ```bash
 java -cp target/classes com.checkers.server.ServerMain [port]
 ```
 
-Dwóch klientów, każdy w osobnym terminalu (domyślnie `localhost` i port 5000):
+Dwóch klientów, każdy w osobnym terminalu (domyślnie `localhost` i port 5555):
 
 ```bash
 java -cp target/classes com.checkers.client.ClientMain [host] [port]
@@ -73,6 +73,8 @@ Użyte wzorce (uzasadnienia w [docs/DECISIONS.md](docs/DECISIONS.md)):
 - **Factory Method**: `BoardFactory` tworzy planszę początkową.
 - **State**: `TurnState` modeluje kolejność tur.
 - **Observer**: `GameSession` rozsyła wiadomości do `GameObserver` (implementuje go `ClientHandler`).
+- **Strategy**: każda reguła ruchu (`MoveRule`) to osobna klasa, a `MoveValidator` je składa. Damki i przymus bicia dojdą jako nowe reguły.
+- **Thread safety**: metody `CheckersEngine` są `synchronized`, bo serwer obsługuje każdego gracza w osobnym wątku.
 
 Diagramy UML (PlantUML) w `docs/uml/`:
 
