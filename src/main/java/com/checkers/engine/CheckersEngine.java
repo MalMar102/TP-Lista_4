@@ -13,6 +13,7 @@ import com.checkers.patterns.WhiteTurnState;
  * Coordinates the board, turn states, and rule validators.
  * It only orchestrates: rules live in MoveValidator, drawing in BoardRenderer,
  * win conditions in GameStatusChecker.
+ * Thread-safe: facade methods are synchronized, so each move is atomic.
  */
 public class CheckersEngine implements CheckersFacade {
     private final Board board;
@@ -30,7 +31,7 @@ public class CheckersEngine implements CheckersFacade {
     }
 
     @Override
-    public MoveResult makeMove(PieceColor player, Move move) {
+    public synchronized MoveResult makeMove(PieceColor player, Move move) {
         if (isGameOver()) {
             return MoveResult.GAME_OVER;
         }
@@ -49,22 +50,22 @@ public class CheckersEngine implements CheckersFacade {
     }
 
     @Override
-    public PieceColor getCurrentTurn() {
+    public synchronized PieceColor getCurrentTurn() {
         return turnState.getCurrentPlayer();
     }
 
     @Override
-    public String renderBoard() {
+    public synchronized String renderBoard() {
         return boardRenderer.render(board);
     }
 
     @Override
-    public boolean isGameOver() {
+    public synchronized boolean isGameOver() {
         return statusChecker.isGameOver(board);
     }
 
     @Override
-    public PieceColor getWinner() {
+    public synchronized PieceColor getWinner() {
         return statusChecker.getWinner(board);
     }
 }
