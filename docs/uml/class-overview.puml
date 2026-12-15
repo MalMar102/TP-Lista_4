@@ -1,0 +1,57 @@
+@startuml
+package api { 
+  interface CheckersFacade
+  enum MoveResult
+  class MockCheckersFacade
+}
+package engine {
+  class CheckersEngine
+  class MoveValidator
+  class BoardRenderer
+  class GameStatusChecker
+}
+package "engine.rules" {
+  interface MoveRule
+  class OwnPieceRule
+  class TargetEmptyDarkRule
+  class ForwardStepRule
+  class SingleCaptureRule
+}
+package model {
+  class Board
+  class Field
+  class Piece
+  class Position
+  class Move
+  enum PieceColor
+}
+package patterns {
+  abstract class BoardFactory
+  class StandardBoardFactory
+  interface TurnState
+  class WhiteTurnState
+  class BlackTurnState
+}
+
+CheckersFacade <|.. CheckersEngine
+CheckersFacade <|.. MockCheckersFacade
+CheckersFacade ..> MoveResult
+CheckersEngine --> Board
+CheckersEngine --> TurnState
+CheckersEngine --> MoveValidator
+CheckersEngine --> BoardRenderer
+CheckersEngine --> GameStatusChecker
+CheckersEngine ..> BoardFactory
+MoveValidator o-- MoveRule
+MoveRule <|.. OwnPieceRule
+MoveRule <|.. TargetEmptyDarkRule
+MoveRule <|.. ForwardStepRule
+MoveRule <|.. SingleCaptureRule
+BoardFactory <|-- StandardBoardFactory
+TurnState <|.. WhiteTurnState
+TurnState <|.. BlackTurnState
+Board "1" *-- "64" Field
+Field "1" o-- "0..1" Piece
+Piece --> PieceColor
+Move --> Position
+@enduml

@@ -40,3 +40,15 @@ Kierunek jest właściwością koloru, więc reguły nie mają ifów "jeśli bia
 ## Testy z własną planszą
 Testy silnika korzystają z anonimowej podklasy BoardFactory (Factory Method),
 żeby ustawić dowolną pozycję bez rozgrywania całej partii.
+
+## Synchronizacja silnika
+Serwer obsługuje każdego gracza w osobnym wątku, a silnik jest jeden. Metody
+CheckersEngine są synchronized, więc każdy ruch (walidacja, zbicie, przesunięcie,
+zmiana tury) jest atomowy. Bez tego dwa jednoczesne ruchy mogłyby oba przejść
+walidację dla tej samej tury. Blokada jest w silniku, a nie w serwerze, żeby
+każdy klient fasady (serwer, w przyszłości bot) był bezpieczny bez dodatkowej pracy.
+
+## Protokół tekstowy
+Komunikacja klient-serwer to proste linie tekstu (docs/PROTOCOL.md). Wyniki
+błędów używają nazw z MoveResult, więc serwer tylko przekazuje wynik fasady
+i nie tłumaczy go na własne kody.
