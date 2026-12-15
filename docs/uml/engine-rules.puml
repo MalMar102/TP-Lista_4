@@ -1,0 +1,34 @@
+@startuml
+interface CheckersFacade
+class CheckersEngine {
+  +makeMove(PieceColor, Move): MoveResult
+}
+class MoveValidator {
+  +isValidMove(Board, PieceColor, Move): boolean
+  +isCaptureMove(Move): boolean
+}
+interface MoveRule {
+  +allows(Board, PieceColor, Move): boolean
+}
+class OwnPieceRule
+class TargetEmptyDarkRule
+class ForwardStepRule
+class SingleCaptureRule
+class BoardRenderer
+class GameStatusChecker
+interface TurnState
+class Board
+
+CheckersFacade <|.. CheckersEngine
+CheckersEngine --> Board
+CheckersEngine --> TurnState
+CheckersEngine --> MoveValidator
+CheckersEngine --> BoardRenderer
+CheckersEngine --> GameStatusChecker
+MoveValidator o-- "2..*" MoveRule : basicRules (AND)
+MoveValidator o-- "2..*" MoveRule : movementRules (OR)
+MoveRule <|.. OwnPieceRule
+MoveRule <|.. TargetEmptyDarkRule
+MoveRule <|.. ForwardStepRule
+MoveRule <|.. SingleCaptureRule
+@enduml
