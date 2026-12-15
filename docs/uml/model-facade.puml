@@ -1,0 +1,34 @@
+@startuml
+interface CheckersFacade {
+  +makeMove(PieceColor, Move): MoveResult
+  +getCurrentTurn(): PieceColor
+  +renderBoard(): String
+  +isGameOver(): boolean
+  +getWinner(): PieceColor
+}
+enum MoveResult { OK; NOT_YOUR_TURN; INVALID_MOVE; GAME_OVER }
+class CheckersEngine
+class MockCheckersFacade
+class Board { +SIZE: int }
+class Field { -dark: boolean }
+class Piece { -color: PieceColor }
+class Position { -row; -col }
+class Move
+abstract class BoardFactory { +createBoard(): Board }
+class StandardBoardFactory
+interface TurnState { +getCurrentPlayer(); +nextTurn() }
+
+CheckersFacade <|.. CheckersEngine
+CheckersFacade <|.. MockCheckersFacade
+CheckersFacade ..> MoveResult
+CheckersEngine --> Board
+CheckersEngine --> TurnState
+CheckersEngine ..> BoardFactory
+BoardFactory <|-- StandardBoardFactory
+TurnState <|.. WhiteTurnState
+TurnState <|.. BlackTurnState
+Board "1" *-- "64" Field
+Field "1" o-- "0..1" Piece
+Field --> Position
+Move --> Position : from, to
+@enduml
