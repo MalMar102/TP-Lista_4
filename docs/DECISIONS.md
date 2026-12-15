@@ -49,7 +49,7 @@ walidację dla tej samej tury. Blokada jest w silniku, a nie w serwerze, żeby
 każdy klient fasady (serwer, w przyszłości bot) był bezpieczny bez dodatkowej pracy.
 
 ## Protokół tekstowy
-Komunikacja klient-serwer to proste linie tekstu (docs/PROTOCOL.md). Wyniki
+Komunikacja klient-serwer to proste linie tekstu (sekcja Protokół w README). Wyniki
 błędów używają nazw z MoveResult, więc serwer tylko przekazuje wynik fasady
 i nie tłumaczy go na własne kody.
 ## Observer (GameObserver)
@@ -80,6 +80,7 @@ Gdy sesja jest pełna albo zamknięta, tworzy nową z nową fasadą (przez
 Supplier). Trzeci i czwarty klient grają więc w osobnej grze. Sesja
 zamyka się, gdy któryś gracz wyjdzie, a drugi dostaje OPPONENT_LEFT.
 
-## Tymczasowy MockCheckersFacade w ServerMain
-Do czasu gotowego silnika serwer używa makiety fasady. Podmiana na
-CheckersEngine to zmiana jednego Suppliera w ServerMain.
+## Silnik podłączony w ServerMain
+GameServer dostaje Supplier fasady, a ServerMain przekazuje
+`() -> new CheckersEngine(new StandardBoardFactory())`. Każda para graczy
+ma więc własny silnik. MockCheckersFacade zostaje do testów sieci.
