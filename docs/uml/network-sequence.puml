@@ -1,0 +1,46 @@
+@startuml
+title Wysłanie ruchu: weryfikacja po stronie serwera i rozesłanie stanu
+
+actor "Gracz (biały)" as P1
+participant "ConsoleUI\n(biały)" as UI1
+participant "GameClient\n(biały)" as C1
+participant "ClientHandler\n(biały)" as H1
+participant GameSession as S
+participant CheckersFacade as F
+participant "ClientHandler\n(czarny)" as H2
+participant "GameClient\n(czarny)" as C2
+participant "ConsoleUI\n(czarny)" as UI2
+actor "Gracz (czarny)" as P2
+
+P1 -> UI1 : wpisuje "A3-B4"
+UI1 -> UI1 : MoveParser.parse()
+alt zły format
+  UI1 --> P1 : "Invalid move"
+else poprawny format
+  UI1 -> C1 : sendMove(move)
+  C1 -> H1 : MOVE A3-B4
+  H1 -> S : handleLine(WHITE, "MOVE A3-B4")
+  S -> S : MoveParser.parse()
+  S -> F : makeMove(WHITE, move)
+  F --> S : MoveResult
+  alt MoveResult == OK
+    S -> H1 : update("MOVED WHITE A3-B4")
+    S -> H2 : update("MOVED WHITE A3-B4")
+    S -> H1 : update("BOARD ...")
+    S -> H2 : update("BOARD ...")
+    S -> H1 : update("TURN BLACK")
+    S -> H2 : update("TURN BLACK")
+    H1 -> C1 : linie z gniazda
+    C1 -> UI1 : onServerMessage()
+    UI1 --> P1 : plansza i tura
+    H2 -> C2 : linie z gniazda
+    C2 -> UI2 : onServerMessage()
+    UI2 --> P2 : plansza i tura
+  else ruch odrzucony
+    S -> H1 : update("REJECTED powód")
+    H1 -> C1 : REJECTED powód
+    C1 -> UI1 : onServerMessage()
+    UI1 --> P1 : opis powodu
+  end
+end
+@enduml

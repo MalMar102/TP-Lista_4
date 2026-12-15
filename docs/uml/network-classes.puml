@@ -1,0 +1,95 @@
+@startuml
+title Warstwa sieciowa - diagram klas
+
+package "com.checkers.network" {
+  class Protocol <<utility>> {
+    +message(command, argument): String
+    +command(line): String
+    +argument(line): String
+    +escape(text): String
+    +unescape(text): String
+  }
+  class MoveParser <<utility>> {
+    +parse(text): Move
+    +format(move): String
+  }
+}
+
+package "com.checkers.server" {
+  class ServerMain {
+    +main(args)
+  }
+  class GameServer {
+    -port: int
+    -currentSession: GameSession
+    +start()
+    +stop()
+    +getPort(): int
+    ~seat(observer): Seat
+  }
+  class ClientHandler <<Runnable>> {
+    +run()
+    +update(message)
+  }
+  class GameSession {
+    +join(observer): PieceColor
+    +handleLine(player, line)
+    +leave(player)
+    +isFull(): boolean
+    +isClosed(): boolean
+  }
+  interface GameObserver {
+    +update(message)
+  }
+}
+
+package "com.checkers.client" {
+  class ClientMain {
+    +main(args)
+  }
+  class GameClient {
+    +connect()
+    +sendMove(move)
+    +close()
+  }
+  class ConsoleUI {
+    +run(moveSender)
+    +onServerMessage(line)
+  }
+}
+
+package "com.checkers.api" {
+  interface CheckersFacade {
+    +makeMove(PieceColor, Move): MoveResult
+    +getCurrentTurn(): PieceColor
+    +renderBoard(): String
+    +isGameOver(): boolean
+    +getWinner(): PieceColor
+  }
+  class MockCheckersFacade
+}
+
+class CheckersEngine
+
+ServerMain ..> GameServer
+GameServer ..> ClientHandler : tworzy wątek na klienta
+GameServer "1" o-- "0..1" GameSession : currentSession
+ClientHandler --> GameServer : seat()
+ClientHandler --> GameSession : handleLine(), leave()
+ClientHandler ..|> GameObserver
+GameSession "1" o-- "0..2" GameObserver : gracze
+GameSession --> CheckersFacade
+GameSession ..> Protocol
+GameSession ..> MoveParser
+
+CheckersFacade <|.. CheckersEngine
+CheckersFacade <|.. MockCheckersFacade
+
+ClientMain ..> GameClient
+ClientMain ..> ConsoleUI
+GameClient ..> Protocol
+GameClient ..> MoveParser
+GameClient ..> ConsoleUI : przekazuje wiadomości serwera\n(Consumer<String>)
+ConsoleUI ..> Protocol
+ConsoleUI ..> MoveParser
+@enduml
