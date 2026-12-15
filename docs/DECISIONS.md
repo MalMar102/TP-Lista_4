@@ -20,3 +20,23 @@ Klient dostaje powód odrzucenia ruchu (zła tura, zły ruch, koniec gry).
 `A1` = (row 0, col 0). Pole ciemne, gdy (row + col) % 2 == 0.
 Parsowanie i zapis notacji są w Position, dzięki czemu parser i silnik
 korzystają z jednego miejsca.
+
+## Strategy (MoveRule)
+Każda reguła ruchu to osobna klasa z interfejsem MoveRule (OwnPieceRule,
+TargetEmptyDarkRule, ForwardStepRule, SingleCaptureRule). MoveValidator tylko
+składa je w listy: wszystkie reguły podstawowe muszą być spełnione ORAZ
+przynajmniej jedna reguła ruchu. W iteracji 2 damki i przymus bicia dojdą jako
+nowe klasy reguł, bez zmian w istniejących (zasada otwarte-zamknięte).
+
+## Single Responsibility
+Silnik (CheckersEngine) tylko koordynuje. Reguły są w MoveValidator,
+rysowanie w BoardRenderer, warunki wygranej w GameStatusChecker. Dzięki temu
+każdą część testujemy osobno.
+
+## Kierunek ruchu w PieceColor
+Biały porusza się w stronę rosnącego rzędu (+1), czarny malejącego (-1).
+Kierunek jest właściwością koloru, więc reguły nie mają ifów "jeśli biały".
+
+## Testy z własną planszą
+Testy silnika korzystają z anonimowej podklasy BoardFactory (Factory Method),
+żeby ustawić dowolną pozycję bez rozgrywania całej partii.
